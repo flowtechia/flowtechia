@@ -1,0 +1,308 @@
+// Global variables
+let currentTestimonial = 0;
+const testimonials = document.querySelectorAll('.testimonial-card');
+const testimonialDots = document.querySelectorAll('.testimonial-dot');
+
+// DOM Content Loaded
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize navigation
+    initializeNavigation();
+    
+    // Initialize testimonial carousel
+    initializeTestimonialCarousel();
+    
+    // Initialize news cards
+    initializeNewsCards();
+    
+    // Initialize contact form
+    initializeContactForm();
+    
+    // Initialize scroll effects
+    initializeScrollEffects();
+});
+
+// Navigation Functions
+function initializeNavigation() {
+    const navToggle = document.getElementById('navToggle');
+    const navMenu = document.getElementById('navMenu');
+    const navLinks = document.querySelectorAll('.nav__link');
+    
+    // Mobile menu toggle
+    if (navToggle && navMenu) {
+        navToggle.addEventListener('click', () => {
+            navMenu.classList.toggle('active');
+        });
+    }
+    
+    // Smooth scrolling for navigation links
+    navLinks.forEach(link => {
+        link.addEventListener('click', (e) => {
+            e.preventDefault();
+            const targetId = link.getAttribute('href');
+            const targetElement = document.querySelector(targetId);
+            
+            if (targetElement) {
+                const headerHeight = document.querySelector('.header').offsetHeight;
+                const targetPosition = targetElement.offsetTop - headerHeight;
+                
+                window.scrollTo({
+                    top: targetPosition,
+                    behavior: 'smooth'
+                });
+                
+                // Close mobile menu if open
+                if (navMenu.classList.contains('active')) {
+                    navMenu.classList.remove('active');
+                }
+            }
+        });
+    });
+    
+    // Close mobile menu when clicking outside
+    document.addEventListener('click', (e) => {
+        if (navMenu && navMenu.classList.contains('active') && 
+            !navMenu.contains(e.target) && 
+            !navToggle.contains(e.target)) {
+            navMenu.classList.remove('active');
+        }
+    });
+}
+
+// Testimonial Carousel Functions
+function initializeTestimonialCarousel() {
+    const prevBtn = document.getElementById('prevTestimonial');
+    const nextBtn = document.getElementById('nextTestimonial');
+    
+    if (prevBtn) {
+        prevBtn.addEventListener('click', () => {
+            showPreviousTestimonial();
+        });
+    }
+    
+    if (nextBtn) {
+        nextBtn.addEventListener('click', () => {
+            showNextTestimonial();
+        });
+    }
+    
+    // Dot navigation
+    testimonialDots.forEach((dot, index) => {
+        dot.addEventListener('click', () => {
+            showTestimonial(index);
+        });
+    });
+    
+    // Auto-play carousel
+    setInterval(() => {
+        showNextTestimonial();
+    }, 5000);
+}
+
+function showTestimonial(index) {
+    // Hide all testimonials
+    testimonials.forEach(testimonial => {
+        testimonial.classList.remove('active');
+    });
+    
+    // Remove active class from all dots
+    testimonialDots.forEach(dot => {
+        dot.classList.remove('active');
+    });
+    
+    // Show selected testimonial
+    if (testimonials[index]) {
+        testimonials[index].classList.add('active');
+    }
+    
+    // Activate corresponding dot
+    if (testimonialDots[index]) {
+        testimonialDots[index].classList.add('active');
+    }
+    
+    currentTestimonial = index;
+}
+
+function showNextTestimonial() {
+    const nextIndex = (currentTestimonial + 1) % testimonials.length;
+    showTestimonial(nextIndex);
+}
+
+function showPreviousTestimonial() {
+    const prevIndex = currentTestimonial === 0 ? testimonials.length - 1 : currentTestimonial - 1;
+    showTestimonial(prevIndex);
+}
+
+// News Cards Functions
+function initializeNewsCards() {
+    const readMoreButtons = document.querySelectorAll('.news-card__read-more');
+    
+    readMoreButtons.forEach(button => {
+        button.addEventListener('click', () => {
+            const newsCard = button.closest('.news-card');
+            const content = newsCard.querySelector('.news-card__content');
+            
+            if (content.classList.contains('hidden')) {
+                content.classList.remove('hidden');
+                button.textContent = 'Ler menos';
+            } else {
+                content.classList.add('hidden');
+                button.textContent = 'Ler mais';
+            }
+        });
+    });
+}
+
+// Contact Form Functions
+function initializeContactForm() {
+    const contactForm = document.getElementById('contactForm');
+    const formMessage = document.getElementById('formMessage');
+    
+    if (contactForm) {
+        contactForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            handleFormSubmission(contactForm, formMessage);
+        });
+    }
+}
+
+function handleFormSubmission(form, messageElement) {
+    const formData = new FormData(form);
+    const name = formData.get('name');
+    const email = formData.get('email');
+    const message = formData.get('message');
+    
+    // Basic validation
+    if (!name || !email || !message) {
+        showFormMessage(messageElement, 'Por favor, preencha todos os campos obrigatórios.', 'error');
+        return;
+    }
+    
+    if (!isValidEmail(email)) {
+        showFormMessage(messageElement, 'Por favor, insira um email válido.', 'error');
+        return;
+    }
+    
+    // Simulate form submission
+    const submitButton = form.querySelector('button[type="submit"]');
+    const originalText = submitButton.textContent;
+    
+    submitButton.textContent = 'Enviando...';
+    submitButton.disabled = true;
+    
+    setTimeout(() => {
+        showFormMessage(messageElement, 'Mensagem enviada com sucesso! Entraremos em contato em breve.', 'success');
+        form.reset();
+        submitButton.textContent = originalText;
+        submitButton.disabled = false;
+    }, 2000);
+}
+
+function showFormMessage(messageElement, text, type) {
+    messageElement.textContent = text;
+    messageElement.className = `form-message ${type}`;
+    messageElement.style.display = 'block';
+    
+    // Hide message after 5 seconds
+    setTimeout(() => {
+        messageElement.style.display = 'none';
+    }, 5000);
+}
+
+function isValidEmail(email) {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(email);
+}
+
+// Scroll Effects
+function initializeScrollEffects() {
+    const header = document.querySelector('.header');
+    let lastScrollY = window.scrollY;
+    
+    window.addEventListener('scroll', () => {
+        const currentScrollY = window.scrollY;
+        
+        // Header background on scroll
+        if (currentScrollY > 100) {
+            header.style.background = 'rgba(255, 255, 255, 0.98)';
+            header.style.boxShadow = 'var(--shadow-sm)';
+        } else {
+            header.style.background = 'rgba(255, 255, 255, 0.95)';
+            header.style.boxShadow = 'none';
+        }
+        
+        lastScrollY = currentScrollY;
+    });
+    
+    // Intersection Observer for animations
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    };
+    
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+            }
+        });
+    }, observerOptions);
+    
+    // Observe elements for animation
+    const animatedElements = document.querySelectorAll(
+        '.service-card, .testimonial-card, .news-card, .about__feature'
+    );
+    
+    animatedElements.forEach(el => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(30px)';
+        el.style.transition = 'all 0.6s cubic-bezier(0.16, 1, 0.3, 1)';
+        observer.observe(el);
+    });
+}
+
+// Utility Functions
+function debounce(func, wait) {
+    let timeout;
+    return function executedFunction(...args) {
+        const later = () => {
+            clearTimeout(timeout);
+            func(...args);
+        };
+        clearTimeout(timeout);
+        timeout = setTimeout(later, wait);
+    };
+}
+
+// Keyboard navigation for accessibility
+document.addEventListener('keydown', (e) => {
+    // ESC to close mobile menu
+    if (e.key === 'Escape') {
+        const navMenu = document.getElementById('navMenu');
+        if (navMenu && navMenu.classList.contains('active')) {
+            navMenu.classList.remove('active');
+        }
+    }
+    
+    // Arrow keys for testimonial navigation
+    if (document.activeElement.closest('.testimonials__carousel')) {
+        if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            showPreviousTestimonial();
+        } else if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            showNextTestimonial();
+        }
+    }
+});
+
+// Handle window resize
+window.addEventListener('resize', debounce(() => {
+    // Close mobile menu on resize to desktop
+    if (window.innerWidth > 768) {
+        const navMenu = document.getElementById('navMenu');
+        if (navMenu && navMenu.classList.contains('active')) {
+            navMenu.classList.remove('active');
+        }
+    }
+}, 250));
